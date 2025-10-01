@@ -9,6 +9,9 @@ Future<void> main() async {
 
   await windowManager.ensureInitialized();
 
+  // Dar tiempo para que se procesen los permisos de cámara
+  await Future.delayed(const Duration(milliseconds: 500));
+
   WindowOptions windowOptions = const WindowOptions(
     size: Size(400, 300),
     center: true,
@@ -21,11 +24,16 @@ Future<void> main() async {
     maximumSize: Size(1200, 900),
   );
 
-  windowManager.waitUntilReadyToShow(windowOptions, () async {
-    await windowManager.show();
-    await windowManager.focus();
-    await windowManager.setAlwaysOnTop(true);
+  await windowManager.waitUntilReadyToShow(windowOptions, () async {
+    // No hacer nada aquí todavía
   });
+
+  // Esperar un poco antes de mostrar la ventana para asegurar permisos
+  await Future.delayed(const Duration(milliseconds: 500));
+
+  await windowManager.show();
+  await windowManager.focus();
+  await windowManager.setAlwaysOnTop(true);
 
   // Configurar ícono del system tray usando ícono de macOS
   try {
@@ -228,16 +236,35 @@ class _CameraScreenState extends State<CameraScreen>
                 },
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: CameraMacOSView(
-                    key: cameraKey,
-                    fit: BoxFit.cover,
-                    cameraMode: CameraMacOSMode.video,
-                    onCameraInizialized: (CameraMacOSController cameraMacOSController) {
-                      setState(() {
-                        controller = cameraMacOSController;
-                      });
-                    },
-                  ),
+                  child: controller == null
+                      ? Container(
+                          color: Colors.black87,
+                          child: const Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                CircularProgressIndicator(color: Colors.white),
+                                SizedBox(height: 16),
+                                Text(
+                                  'Inicializando cámara...',
+                                  style: TextStyle(color: Colors.white70),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : CameraMacOSView(
+                          key: cameraKey,
+                          fit: BoxFit.cover,
+                          cameraMode: CameraMacOSMode.video,
+                          onCameraInizialized: (CameraMacOSController cameraMacOSController) {
+                            if (mounted) {
+                              setState(() {
+                                controller = cameraMacOSController;
+                              });
+                            }
+                          },
+                        ),
                 ),
               ),
             ),
