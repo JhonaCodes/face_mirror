@@ -9,9 +9,6 @@ Future<void> main() async {
 
   await windowManager.ensureInitialized();
 
-  // Dar tiempo para que se procesen los permisos de cámara
-  await Future.delayed(const Duration(milliseconds: 500));
-
   WindowOptions windowOptions = const WindowOptions(
     size: Size(400, 300),
     center: true,
@@ -25,15 +22,10 @@ Future<void> main() async {
   );
 
   await windowManager.waitUntilReadyToShow(windowOptions, () async {
-    // No hacer nada aquí todavía
+    await windowManager.show();
+    await windowManager.focus();
+    await windowManager.setAlwaysOnTop(true);
   });
-
-  // Esperar un poco antes de mostrar la ventana para asegurar permisos
-  await Future.delayed(const Duration(milliseconds: 500));
-
-  await windowManager.show();
-  await windowManager.focus();
-  await windowManager.setAlwaysOnTop(true);
 
   // Configurar ícono del system tray usando ícono de macOS
   try {
@@ -81,6 +73,9 @@ class _CameraScreenState extends State<CameraScreen>
   CameraMacOSController? controller;
   bool isHidden = false;
   bool isHovering = false;
+  bool hasError = false;
+  bool isInitializing = true;
+  String errorMessage = '';
   final GlobalKey cameraKey = GlobalKey(debugLabel: "cameraKey");
 
   @override
@@ -92,6 +87,17 @@ class _CameraScreenState extends State<CameraScreen>
     trayManager.addListener(this);
     windowManager.addListener(this);
     setupTray();
+    _initializeCamera();
+  }
+
+  Future<void> _initializeCamera() async {
+    // Dar tiempo para que los permisos se procesen
+    await Future.delayed(const Duration(seconds: 1));
+    if (mounted) {
+      setState(() {
+        isInitializing = false;
+      });
+    }
   }
 
   @override
@@ -236,7 +242,7 @@ class _CameraScreenState extends State<CameraScreen>
                 },
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: controller == null
+                  child: isInitializing
                       ? Container(
                           color: Colors.black87,
                           child: const Center(
@@ -253,18 +259,47 @@ class _CameraScreenState extends State<CameraScreen>
                             ),
                           ),
                         )
-                      : CameraMacOSView(
-                          key: cameraKey,
-                          fit: BoxFit.cover,
-                          cameraMode: CameraMacOSMode.video,
-                          onCameraInizialized: (CameraMacOSController cameraMacOSController) {
-                            if (mounted) {
-                              setState(() {
-                                controller = cameraMacOSController;
-                              });
-                            }
-                          },
-                        ),
+                      : hasError
+                          ? Container(
+                              color: Colors.black87,
+                              child: Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(Icons.error_outline, color: Colors.red, size: 48),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      'Error: $errorMessage',
+                                      style: const TextStyle(color: Colors.white70),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 16),
+                                    ElevatedButton(
+                                      onPressed: () {
+                                        setState(() {
+                                          hasError = false;
+                                          errorMessage = '';
+                                        });
+                                      },
+                                      child: const Text('Reintentar'),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : CameraMacOSView(
+                              key: cameraKey,
+                              fit: BoxFit.cover,
+                              cameraMode: CameraMacOSMode.video,
+                              onCameraInizialized: (CameraMacOSController cameraMacOSController) {
+                                if (mounted) {
+                                  setState(() {
+                                    controller = cameraMacOSController;
+                                    hasError = false;
+                                  });
+                                }
+                              },
+                            ),
                 ),
               ),
             ),

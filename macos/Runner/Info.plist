@@ -30,5 +30,13 @@
 	<string>NSApplication</string>
 	<key>NSCameraUsageDescription</key>
 	<string>FaceMirror necesita acceso a la cámara para mostrar tu rostro en pantalla</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>FaceMirror necesita acceso al micrófono para la captura de video</string>
+	<key>LSUIElement</key>
+	<false/>
+	<key>NSSupportsAutomaticTermination</key>
+	<false/>
+	<key>NSSupportsSuddenTermination</key>
+	<false/>
 </dict>
 </plist>
