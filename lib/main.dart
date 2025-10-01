@@ -53,7 +53,7 @@ class FaceMirrorApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'FaceMirror',
+      title: 'Face Mirror',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark(),
       home: const CameraScreen(),
