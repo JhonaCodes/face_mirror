@@ -1,6 +1,6 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:camera_macos/camera_macos.dart';
-import 'package:camera_macos/camera_macos_controller.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:tray_manager/tray_manager.dart';
 
@@ -13,7 +13,7 @@ Future<void> main() async {
     size: Size(400, 300),
     center: true,
     backgroundColor: Colors.transparent,
-    skipTaskbar: false,
+    skipTaskbar: true,  // No mostrar en el Dock, solo en system tray
     titleBarStyle: TitleBarStyle.hidden,
     alwaysOnTop: true,
     windowButtonVisibility: false,
@@ -26,6 +26,23 @@ Future<void> main() async {
     await windowManager.focus();
     await windowManager.setAlwaysOnTop(true);
   });
+
+  // Configurar ícono del system tray usando ícono de macOS
+  try {
+    // Para macOS podemos usar un ícono template que se adapta al tema
+    if (Platform.isMacOS) {
+      await trayManager.setIcon(
+        'assets/icon.png',
+        isTemplate: true,  // Esto hace que el ícono se adapte al tema de macOS
+      );
+    }
+    // print('Tray icon configurado correctamente');
+  } catch (e) {
+    // print('Error configurando tray icon: $e');
+  }
+
+  // Prevenir que la app se cierre al cerrar la ventana
+  await windowManager.setPreventClose(true);
 
   runApp(const FaceMirrorApp());
 }
@@ -51,11 +68,15 @@ class CameraScreen extends StatefulWidget {
   State<CameraScreen> createState() => _CameraScreenState();
 }
 
-class _CameraScreenState extends State<CameraScreen> with TrayListener, WindowListener {
+class _CameraScreenState extends State<CameraScreen>
+    with TrayListener, WindowListener, AutomaticKeepAliveClientMixin {
   CameraMacOSController? controller;
   bool isHidden = false;
   bool isHovering = false;
   final GlobalKey cameraKey = GlobalKey(debugLabel: "cameraKey");
+
+  @override
+  bool get wantKeepAlive => true; // Mantener el estado vivo
 
   @override
   void initState() {
@@ -67,10 +88,18 @@ class _CameraScreenState extends State<CameraScreen> with TrayListener, WindowLi
 
   @override
   void dispose() {
+    // print('DISPOSE llamado - NO destruyendo la cámara');
     trayManager.removeListener(this);
     windowManager.removeListener(this);
-    controller?.destroy();
+    // NO destruir el controller aquí para mantener la cámara activa
+    // controller?.destroy();
     super.dispose();
+  }
+
+  @override
+  void deactivate() {
+    // print('DEACTIVATE llamado - manteniendo estado');
+    super.deactivate();
   }
 
   Future<void> setupTray() async {
@@ -90,44 +119,80 @@ class _CameraScreenState extends State<CameraScreen> with TrayListener, WindowLi
       );
       await trayManager.setContextMenu(menu);
     } catch (e) {
-      print('Error configurando tray: $e');
+      // print('Error configurando tray: $e');
     }
   }
 
   @override
   void onTrayIconMouseDown() {
+    // print('Tray icon clicked');
     _toggleWindowVisibility();
   }
 
   @override
   void onTrayIconRightMouseDown() {
+    // print('Tray icon right clicked');
     trayManager.popUpContextMenu();
   }
 
   @override
   void onTrayMenuItemClick(MenuItem menuItem) {
+    // print('Menu item clicked: ${menuItem.key}');
     if (menuItem.key == 'show_hide') {
       _toggleWindowVisibility();
     } else if (menuItem.key == 'exit') {
-      windowManager.close();
+      // print('Cerrando aplicación completamente...');
+      _closeApp();
     }
+  }
+
+  void _closeApp() async {
+    // Destruir la cámara antes de cerrar
+    controller?.destroy();
+    // Forzar el cierre de la aplicación
+    exit(0);
   }
 
   @override
   void onWindowFocus() {
+    // print('Window focused');
     setState(() {
       isHidden = false;
     });
   }
 
+  @override
+  Future<void> onWindowClose() async {
+    // print('Window close event - BLOQUEANDO CIERRE');
+    // IMPORTANTE: No cerrar, solo ocultar la ventana
+    await windowManager.hide();
+    if (mounted) {
+      setState(() {
+        isHidden = true;
+      });
+    }
+    // print('Ventana ocultada, app sigue corriendo');
+  }
+
+  @override
+  Future<void> onWindowEvent(String eventName) async {
+    // print('Window event: $eventName');
+    if (eventName == 'close') {
+      // print('Interceptando evento close');
+    }
+  }
+
   void _toggleWindowVisibility() {
+    // print('Toggle visibility - isHidden: $isHidden');
     if (isHidden) {
+      // print('Mostrando ventana...');
       windowManager.show();
       windowManager.focus();
       setState(() {
         isHidden = false;
       });
     } else {
+      // print('Ocultando ventana...');
       windowManager.hide();
       setState(() {
         isHidden = true;
@@ -137,6 +202,8 @@ class _CameraScreenState extends State<CameraScreen> with TrayListener, WindowLi
 
   @override
   Widget build(BuildContext context) {
+    super.build(context); // IMPORTANTE: Para AutomaticKeepAliveClientMixin
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: MouseRegion(
@@ -181,6 +248,7 @@ class _CameraScreenState extends State<CameraScreen> with TrayListener, WindowLi
                 right: 8,
                 child: Row(
                   children: [
+                    // Botón minimizar (ocultar ventana)
                     IconButton(
                       icon: const Icon(Icons.remove, color: Colors.white, size: 20),
                       style: IconButton.styleFrom(
@@ -189,13 +257,16 @@ class _CameraScreenState extends State<CameraScreen> with TrayListener, WindowLi
                         minimumSize: const Size(36, 36),
                       ),
                       onPressed: () async {
+                        // print('Minimizando ventana (ocultando)...');
                         await windowManager.hide();
                         setState(() {
                           isHidden = true;
                         });
+                        // print('Ventana minimizada, isHidden: $isHidden');
                       },
                     ),
                     const SizedBox(width: 8),
+                    // Botón cerrar (terminar app completamente)
                     IconButton(
                       icon: const Icon(Icons.close, color: Colors.white, size: 20),
                       style: IconButton.styleFrom(
@@ -203,8 +274,9 @@ class _CameraScreenState extends State<CameraScreen> with TrayListener, WindowLi
                         padding: const EdgeInsets.all(8),
                         minimumSize: const Size(36, 36),
                       ),
-                      onPressed: () async {
-                        await windowManager.close();
+                      onPressed: () {
+                        // print('Cerrando app completamente desde botón X...');
+                        _closeApp();
                       },
                     ),
                   ],
