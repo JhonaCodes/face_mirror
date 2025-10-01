@@ -1,158 +1,158 @@
 # Face Mirror 🎥
 
-**Face Mirror** es una aplicación minimalista para macOS que muestra tu cámara en una ventana flotante, siempre visible sobre todas las demás aplicaciones. Perfecta para grabaciones de pantalla, presentaciones, o simplemente para tener tu cámara visible mientras trabajas.
+**Face Mirror** is a minimalist macOS application that displays your camera in a floating window, always visible on top of all other applications. Perfect for screen recordings, presentations, or simply keeping your camera visible while you work.
 
-## ✨ Características
+## ✨ Features
 
-- **Ventana flotante**: Siempre visible sobre todas las aplicaciones
-- **Arrastrable**: Mueve la ventana a cualquier posición de tu pantalla
-- **Redimensionable**: Ajusta el tamaño según tus necesidades (250x200 hasta 1200x900)
-- **Controles intuitivos**: Botones de minimizar y cerrar que aparecen al pasar el mouse
-- **System Tray**: Minimiza a la bandeja del sistema sin cerrar la aplicación
-- **Diseño limpio**: Sin barra de título, bordes redondeados, interfaz minimalista
-- **Ligera**: Solo 40.7MB, sin dependencias externas
+- **Floating window**: Always visible on top of all applications
+- **Draggable**: Move the window to any position on your screen
+- **Resizable**: Adjust the size to your needs (250x200 up to 1200x900)
+- **Intuitive controls**: Minimize and close buttons appear on hover
+- **System Tray**: Minimize to system tray without closing the application
+- **Clean design**: No title bar, rounded corners, minimalist interface
+- **Lightweight**: Only 40.7MB, no external dependencies
 
-## 🚀 Instalación
+## 🚀 Installation
 
-1. Descarga `Face Mirror-Installer.dmg`
-2. Abre el archivo DMG
-3. Arrastra **Face Mirror.app** a la carpeta **Applications**
-4. Abre Face Mirror desde tus Aplicaciones
-5. Otorga permisos de cámara y micrófono cuando se solicite
+1. Download `Face Mirror-Installer.dmg`
+2. Open the DMG file
+3. Drag **Face Mirror.app** to the **Applications** folder
+4. Open Face Mirror from your Applications
+5. Grant camera and microphone permissions when requested
 
-## 🎮 Uso
+## 🎮 Usage
 
-### Controles de Ventana
-- **Arrastrar**: Haz clic y arrastra desde cualquier parte de la ventana (excepto los botones)
-- **Redimensionar**: Arrastra desde la esquina inferior derecha
-- **Minimizar** (`-`): Oculta la ventana y la envía al system tray
-- **Cerrar** (`X`): Cierra completamente la aplicación
+### Window Controls
+- **Drag**: Click and drag from anywhere on the window (except buttons)
+- **Resize**: Drag from the bottom-right corner
+- **Minimize** (`-`): Hides the window and sends it to system tray
+- **Close** (`X`): Completely closes the application
 
 ### System Tray
-- **Clic izquierdo** en el icono: Mostrar/Ocultar ventana
-- **Clic derecho** en el icono: Menú contextual
-  - `Mostrar/Ocultar`: Alterna visibilidad de la ventana
-  - `Salir`: Cierra completamente la aplicación
+- **Left click** on icon: Show/Hide window
+- **Right click** on icon: Context menu
+  - `Show/Hide`: Toggle window visibility
+  - `Exit`: Completely close the application
 
-### Atajos
-La ventana permanece siempre visible (`Always on Top`) automáticamente.
+### Shortcuts
+The window remains always visible (`Always on Top`) automatically.
 
-## 🛠️ Desarrollo
+## 🛠️ Development
 
-### Requisitos
-- Flutter 3.35.4 o superior
-- macOS 10.15 (Catalina) o superior
-- Xcode 14.0 o superior
+### Requirements
+- Flutter 3.35.4 or higher
+- macOS 10.15 (Catalina) or higher
+- Xcode 14.0 or higher
 
-### Compilación
+### Build
 
-#### Opción 1: Usando el script (Recomendado)
+#### Option 1: Using the script (Recommended)
 ```bash
 ./compile.sh
 ```
 
-Este script automáticamente:
-1. Limpia builds anteriores
-2. Compila la aplicación en modo release
-3. Elimina el DMG anterior
-4. Crea un nuevo instalador DMG
+This script automatically:
+1. Cleans previous builds
+2. Compiles the application in release mode
+3. Removes the old DMG
+4. Creates a new DMG installer
 
-#### Opción 2: Compilación manual
+#### Option 2: Manual compilation
 ```bash
-# Limpiar
+# Clean
 flutter clean
 
-# Compilar
+# Build
 flutter build macos --release
 
-# El .app estará en: build/macos/Build/Products/Release/Face Mirror.app
+# The .app will be at: build/macos/Build/Products/Release/Face Mirror.app
 ```
 
-### Estructura del Proyecto
+### Project Structure
 ```
 FaceMirror/
 ├── lib/
-│   └── main.dart              # Código principal de la aplicación
-├── macos/                     # Configuración nativa de macOS
+│   └── main.dart              # Main application code
+├── macos/                     # macOS native configuration
 │   ├── Runner/
-│   │   ├── Info.plist        # Permisos y metadata
-│   │   ├── AppDelegate.swift # Ciclo de vida de la app
-│   │   └── Assets.xcassets/  # Iconos
+│   │   ├── Info.plist        # Permissions and metadata
+│   │   ├── AppDelegate.swift # App lifecycle
+│   │   └── Assets.xcassets/  # Icons
 ├── assets/
-│   └── icon.png              # Icono del system tray
-├── compile.sh                # Script de compilación y empaquetado
-└── README.md                 # Este archivo
+│   └── icon.png              # System tray icon
+├── compile.sh                # Compilation and packaging script
+└── README.md                 # This file
 ```
 
-## 🔐 Permisos
+## 🔐 Permissions
 
-Face Mirror requiere los siguientes permisos:
+Face Mirror requires the following permissions:
 
-- **Cámara** (`NSCameraUsageDescription`): Para mostrar el feed de video
-- **Micrófono** (`NSMicrophoneUsageDescription`): Requerido por el plugin de cámara para captura de video
+- **Camera** (`NSCameraUsageDescription`): To display the video feed
+- **Microphone** (`NSMicrophoneUsageDescription`): Required by the camera plugin for video capture
 
-Estos permisos se solicitan automáticamente la primera vez que abres la aplicación.
+These permissions are requested automatically the first time you open the application.
 
-## 🧰 Tecnologías
+## 🧰 Technologies
 
 - **Framework**: Flutter 3.35.4
-- **Lenguaje**: Dart 3.9
-- **Plataforma**: macOS (nativo)
+- **Language**: Dart 3.9
+- **Platform**: macOS (native)
 
-### Dependencias principales
-- `camera_macos` (0.0.9): Acceso a la cámara en macOS
-- `window_manager` (0.5.1): Control avanzado de ventanas
-- `tray_manager` (0.5.1): Integración con system tray
+### Main Dependencies
+- `camera_macos` (0.0.9): Camera access on macOS
+- `window_manager` (0.5.1): Advanced window control
+- `tray_manager` (0.5.1): System tray integration
 
-## 📝 Notas Técnicas
+## 📝 Technical Notes
 
-### Comportamiento de Ventana
-- La ventana **NO se muestra en el Dock** (`skipTaskbar: true`)
-- **Previene cierre automático** al minimizar (`applicationShouldTerminateAfterLastWindowClosed: false`)
-- **Persiste estado** de la cámara al ocultar/mostrar (`AutomaticKeepAliveClientMixin`)
-- La cámara se **mantiene activa** incluso cuando la ventana está oculta
+### Window Behavior
+- The window **DOES NOT show in the Dock** (`skipTaskbar: true`)
+- **Prevents automatic closing** when minimizing (`applicationShouldTerminateAfterLastWindowClosed: false`)
+- **Persists camera state** when hiding/showing (`AutomaticKeepAliveClientMixin`)
+- The camera **stays active** even when the window is hidden
 
-### Limitaciones Conocidas
-- Solo funciona en macOS
-- No soporta zoom (limitación del plugin `camera_macos`)
-- No soporta grabación directa (solo visualización)
+### Known Limitations
+- Only works on macOS
+- Does not support zoom (limitation of `camera_macos` plugin)
+- Does not support direct recording (display only)
 
-## 🐛 Solución de Problemas
+## 🐛 Troubleshooting
 
-### La app se cierra al otorgar permisos
-Si la aplicación se cierra al otorgar permisos de cámara por primera vez:
-1. Abre la app nuevamente
-2. Haz clic en "Reopen"
-3. Los permisos ya estarán otorgados y funcionará normalmente
+### The app closes when granting permissions
+If the application closes when granting camera permissions for the first time:
+1. Open the app again
+2. Click "Reopen"
+3. Permissions will already be granted and it will work normally
 
-### No se ve el icono en el system tray
-1. Verifica que el archivo `assets/icon.png` existe
-2. Recompila la aplicación: `./compile.sh`
+### System tray icon not visible
+1. Verify that the `assets/icon.png` file exists
+2. Recompile the application: `./compile.sh`
 
-### La cámara no se muestra
-1. Ve a **Configuración del Sistema** → **Privacidad y Seguridad** → **Cámara**
-2. Asegúrate de que **Face Mirror** tiene permiso habilitado
-3. Reinicia la aplicación
+### Camera not showing
+1. Go to **System Settings** → **Privacy & Security** → **Camera**
+2. Make sure **Face Mirror** has permission enabled
+3. Restart the application
 
-## 📄 Licencia
+## 📄 License
 
-Copyright © 2025 JhonaCode. Todos los derechos reservados.
+Copyright © 2025 JhonaCode. All rights reserved.
 
-## 👨‍💻 Autor
+## 👨‍💻 Author
 
-Desarrollado por **JhonaCode**
+Developed by **JhonaCode**
 
 ---
 
 ## 🚀 Roadmap
 
-- [ ] Soporte para múltiples cámaras
-- [ ] Efectos y filtros en tiempo real
-- [ ] Grabación de video integrada
-- [ ] Soporte para Windows y Linux
-- [ ] Configuración personalizable (opacidad, siempre visible on/off)
-- [ ] Hotkeys globales
+- [ ] Multiple camera support
+- [ ] Real-time effects and filters
+- [ ] Integrated video recording
+- [ ] Windows and Linux support
+- [ ] Customizable settings (opacity, always on top toggle)
+- [ ] Global hotkeys
 
 ---
 
-**Face Mirror** - Tu cámara, siempre visible. 🎥✨
+**Face Mirror** - Your camera, always visible. 🎥✨
